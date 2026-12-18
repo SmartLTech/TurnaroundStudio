@@ -1,11 +1,12 @@
 <!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>Turnaround Studio</title><style>
 :root{color-scheme:dark}body{margin:0;height:100vh;height:100dvh;box-sizing:border-box;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:grid;grid-template-columns:240px 1fr;background:#343842;color:#eceef2;font:14px "Segoe UI",system-ui,sans-serif}
-aside{overflow:auto;padding:12px;background:#22252d;display:flex;flex-direction:column;gap:8px}
+aside>*{flex-shrink:0}aside{overflow:auto;padding:12px;background:#22252d;display:flex;flex-direction:column;gap:8px}
 button,select{font:inherit;color:inherit;background:#323743;border:1px solid #4a5162;border-radius:6px;min-height:36px;flex:1}.on{background:#74b7ee;color:#101520}
 .r{display:flex;gap:6px}label{display:grid;gap:2px}[hidden]{display:none!important}input[type=range]{width:100%}
 #view{overflow:auto;min-height:0;touch-action:none;overscroll-behavior:none;padding:20px}#paper{position:relative;background:#fff;margin:auto}#paper canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #menu{position:fixed;z-index:5;left:248px;top:calc(env(safe-area-inset-top) + 8px);width:44px;height:44px;font-size:20px;touch-action:manipulation}.nomenu{grid-template-columns:1fr}.nomenu aside{display:none}.nomenu #menu{left:8px}
 button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;vertical-align:middle}.r button{min-height:44px}
+#pname{min-height:44px;background:#323743;color:inherit;border:1px solid #4a5162;border-radius:6px;padding:0 8px;min-width:0;flex:2;font:inherit}#plist{display:grid;gap:6px;max-height:190px;overflow-y:auto;overscroll-behavior:contain;padding:6px;border:1px solid #3a4152;border-radius:8px;background:#1b1e25}#plist:empty::before{content:"No saved profiles yet";color:#8b93a5;padding:4px}#resetAll{display:flex;align-items:center;justify-content:center;gap:8px;flex:none}#ask{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#000a}#ask>div{background:#22252d;border:1px solid #4a5162;border-radius:10px;padding:18px;max-width:340px;margin:16px}#plist .r button:first-child{flex:4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style></head><body><button id="menu" aria-label="Hide or show menu" title="Hide or show menu"></button><aside>
 <div class="r" id="modes"></div><div class="r" id="tools"></div>
 <label>Layer<select id="layer"><option value="1">Sketch</option><option value="2">Ink (top)</option><option value="0">Colour (bottom)</option></select></label>
@@ -16,24 +17,26 @@ button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;s
 <hr style="width:100%"><b id="cellName"></b>
 <label>Turn<input id="yaw" type="range" min="-180" max="180"></label>
 <label id="pl">Tilt<input id="pitch" type="range" min="-40" max="40"></label>
+<div class="r"><button id="resetGuide"></button></div>
 <label id="el">Emotion<select id="emo"></select></label>
 <label id="il">Strength<input id="amt" type="range" min="0" max="150"></label>
 <label id="hl">Body height in heads<input id="heads" type="range" min="3" max="8" step="0.5"></label>
 <label>Guide visibility<input id="op" type="range" min="0" max="100" value="55"></label>
 <label>Zoom<input id="zoom" type="range" min="20" max="150"></label>
-<button id="png">Export artwork PNG</button><button id="pngG">Export with guides</button><small id="status"></small>
-</aside><div id="view"><div id="paper"></div></div><script>
+<button id="png">Export artwork PNG</button><button id="pngG">Export with guides</button><button id="resetAll"></button>
+<hr style="width:100%"><b>Profiles</b><div class="r"><input id="pname" placeholder="Profile name" maxlength="40"><button id="pSave"></button></div><div id="plist"></div><small id="status"></small>
+</aside><div id="ask" hidden><div><p id="askMsg"></p><div class="r"><button id="askYes">OK</button><button id="askNo">Cancel</button></div></div></div><div id="view"><div id="paper"></div></div><script>
 const $=id=>document.getElementById(id),mk=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 const EMO={Neutral:[0,0,1,0,0,.3],Happy:[.03,.06,.85,1,.5,.42],Laughing:[.1,.1,.08,1,.9,.45],Sad:[.2,-.07,.75,-1,0,.28],Angry:[-.18,.1,.8,-.8,.1,.34],Shouting:[-.2,.12,1.1,-.5,1,.38],Surprised:[.2,.2,1.5,0,.8,.2],Afraid:[.24,0,1.4,-.7,.45,.34],Smug:[-.05,.09,.55,.7,0,.34]};
 const doc=(w,h,cols,cells)=>({w,h,cols,cells,heads:7,layers:[0,1,2].map(()=>mk(w,h)),undo:[],redo:[]});
 const cell=(yaw,emo='Neutral')=>({yaw,pitch:0,emo,amt:100});
-const docs={turn:doc(2500,1600,5,[0,45,90,135,180].map(y=>cell(y))),
- expr:doc(2400,1400,4,['Neutral','Happy','Laughing','Sad','Angry','Shouting','Surprised','Afraid'].map((e,i)=>cell([0,30,-30,15,-45,0,45,-15][i],e)))};
+const fresh=m=>m==='turn'?[0,45,90,135,180].map(y=>cell(y)):['Neutral','Happy','Laughing','Sad','Angry','Shouting','Surprised','Afraid'].map((e,i)=>cell([0,30,-30,15,-45,0,45,-15][i],e));
+const docs={turn:doc(2500,1600,5,fresh('turn')),expr:doc(2400,1400,4,fresh('expr'))};
 let mode='turn',tool='Pencil',sel=0,db;const guide=mk(1,1),d=()=>docs[mode];
 function head(g,cx,cy,r,c){
  const a=c.yaw*Math.PI/180,p=c.pitch*Math.PI/180,n=EMO.Neutral,[bi,bo,eye,curve,open,mw]=EMO[c.emo].map((v,i)=>n[i]+(v-n[i])*c.amt/100);
  const P=([x,y,z])=>{const X=x*Math.cos(a)-z*Math.sin(a),Z=x*Math.sin(a)+z*Math.cos(a);return[cx+X*r,cy-(y*Math.cos(p)-Z*Math.sin(p))*r,y*Math.sin(p)+Z*Math.cos(p)]};
- const line=(pts,w=3,always)=>{const q=pts.map(P);for(let i=1;i<q.length;i++){g.globalAlpha=always||q[i][2]>-.05?1:.12;g.lineWidth=w;g.beginPath();g.moveTo(q[i-1][0],q[i-1][1]);g.lineTo(q[i][0],q[i][1]);g.stroke()}g.globalAlpha=1};
+ const line=(pts,w=3,always)=>{const q=pts.map(P);g.lineWidth=w;let al=null;for(let i=1;i<q.length;i++){const v=always||q[i][2]>-.05?1:.12;if(v!==al){if(al!==null)g.stroke();g.globalAlpha=v;g.beginPath();g.moveTo(q[i-1][0],q[i-1][1]);al=v}g.lineTo(q[i][0],q[i][1])}if(al!==null)g.stroke();g.globalAlpha=1};
  const ring=(f,m=40)=>Array.from({length:m+1},(_,i)=>f(i/m*Math.PI*2));
  g.beginPath();g.arc(cx,cy,r,0,7);g.lineWidth=3;g.stroke();
  line(ring(t=>[0,Math.sin(t),Math.cos(t)]),1.5);line(ring(t=>[Math.sin(t),0,Math.cos(t)]),1.5);
@@ -55,12 +58,18 @@ function body(g,cx,c,H){
  head(g,cx,top+r,r,c);oval(chest,H*.085,H*.06,H*.08);oval(hip,H*.07,H*.05,H*.04);
  path([0,1],[0,chest],[0,hip]);
  for(const s of[-1,1]){const w=H*.1;path([0,1.3],[s*w,1.4],[s*w*1.25,H*.36],[s*w*1.4,H*.49,.1],[s*w*1.45,H*.55,.15]);path([0,hip],[s*H*.055,leg(0)],[s*H*.06,leg(.48),.05],[s*H*.065,leg(.92)],[s*H*.07,H,.4])}}
-function drawGuides(){
- const D=d(),g=guide.getContext('2d'),cw=D.w/D.cols;g.clearRect(0,0,D.w,D.h);g.strokeStyle=g.fillStyle='#d2557a';g.lineCap='round';g.font='28px sans-serif';
+function drawGuides(only){
+ const D=d(),g=guide.getContext('2d'),cw=D.w/D.cols,rect=i=>[(i%D.cols)*cw,mode==='turn'?0:Math.floor(i/D.cols)*700,cw,mode==='turn'?D.h:700];
+ g.save();if(only==null)g.clearRect(0,0,D.w,D.h);else{g.beginPath();g.rect(...rect(only));g.clip();g.clearRect(...rect(only))}
+ g.strokeStyle=g.fillStyle='#d2557a';g.lineCap=g.lineJoin='round';g.font='28px sans-serif';
  if(mode==='turn'){g.lineWidth=1.5;for(const y of[0,1,1.4,D.heads*.36,D.heads*.5,D.heads*.74,D.heads]){g.beginPath();g.moveTo(0,120+y*1350/D.heads);g.lineTo(D.w,120+y*1350/D.heads);g.stroke()}}
- D.cells.forEach((c,i)=>{const x=(i%D.cols)*cw,y=mode==='turn'?0:Math.floor(i/D.cols)*700;
+ D.cells.forEach((c,i)=>{if(only!=null&&i!==only)return;const[x,y]=rect(i);
   if(mode==='turn')body(g,x+cw/2,c,D.heads);else head(g,x+300,y+300,170,c);
-  g.fillText(mode==='turn'?c.yaw+'°':c.emo,x+24,y+44);if(i===sel&&tool==='Pose'){g.lineWidth=4;g.strokeRect(x+8,y+8,cw-16,(mode==='turn'?D.h:700)-16)}})}
+  g.fillText(mode==='turn'?c.yaw+'°':c.emo,x+24,y+44);if(i===sel&&tool==='Pose'){g.lineWidth=4;g.strokeRect(x+8,y+8,cw-16,(mode==='turn'?D.h:700)-16)}});
+ g.restore()}
+let raf=0,want;
+/** At most one redraw per frame, and only of the view being changed. */
+function redraw(i){want=raf&&want!==i?-1:i;if(!raf)raf=requestAnimationFrame(()=>{raf=0;drawGuides(want<0?undefined:want)})}
 function ui(){
  const D=d(),c=D.cells[sel],turn=mode==='turn';
  $('cellName').textContent=(turn?'View ':'Head ')+(sel+1)+' guide';
@@ -71,7 +80,8 @@ function ui(){
 let z=1;function zoom(v){z=typeof v==='number'?Math.max(.2,Math.min(1.5,v)):$('zoom').value/100;$('zoom').value=z*100;const s=z;$('paper').style.width=d().w*s+'px';$('paper').style.height=d().h*s+'px'}
 function show(){const D=d();guide.width=D.w;guide.height=D.h;guide.style.pointerEvents='none';$('paper').replaceChildren(...D.layers,guide);D.layers.forEach(bind);$('zoom').value=Math.max(20,Math.floor(($('view').clientWidth-40)/D.w*100));zoom();ui()}
 let timer={};
-function save(m=mode){ui();if(!db)return;clearTimeout(timer[m]);$('status').textContent='Saving…';timer[m]=setTimeout(async()=>{const D=docs[m],layers=await Promise.all(D.layers.map(l=>new Promise(r=>l.toBlob(r))));const t=db.transaction('s','readwrite');t.objectStore('s').put({layers,cells:D.cells,heads:D.heads},m);t.oncomplete=()=>$('status').textContent='Saved on this PC';t.onabort=()=>$('status').textContent='Save failed. Export your artwork.'},600)}
+function save(m=mode){ui();persist(m)}
+function persist(m=mode){if(!db)return;clearTimeout(timer[m]);$('status').textContent='Saving…';timer[m]=setTimeout(async()=>{const D=docs[m],layers=await Promise.all(D.layers.map(l=>new Promise(r=>l.toBlob(r))));const t=db.transaction('s','readwrite');t.objectStore('s').put({layers,cells:D.cells,heads:D.heads},m);t.oncomplete=()=>$('status').textContent='Saved on this PC';t.onabort=()=>$('status').textContent='Save failed. Export your artwork.'},600)}
 const touches=new Map();let penDown=false,tap=null;
 function gesture(e){const v=$('view');if(!touches.size)tap={t:Date.now(),n:0,moved:0};touches.set(e.pointerId,[e.clientX,e.clientY]);tap.n=Math.max(tap.n,touches.size);try{v.setPointerCapture(e.pointerId)}catch{}}
 const shape=()=>{const p=[...touches.values()];return[p.reduce((a,q)=>a+q[0],0)/p.length,p.reduce((a,q)=>a+q[1],0)/p.length,p.length>1?Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]):0]};
@@ -87,7 +97,7 @@ function bind(el){el.onpointerdown=e=>{
  let [x,y]=pos(e),sx=e.clientX,sy=e.clientY;const end=()=>{el.onpointermove=el.onpointerup=el.onpointercancel=null;if(pen)penDown=false};
  if(tool==='Hand'||e.button===1){el.onpointermove=ev=>{if(ev.pointerId!==id)return;$('view').scrollBy(sx-ev.clientX,sy-ev.clientY);sx=ev.clientX;sy=ev.clientY};el.onpointerup=el.onpointercancel=ev=>{if(ev.pointerId===id)end()};return}
  if(tool==='Pose'){sel=Math.min(D.cells.length-1,Math.floor(x/(D.w/D.cols))+(mode==='expr'?Math.floor(y/700)*D.cols:0));const c=D.cells[sel],y0=c.yaw,p0=c.pitch;ui();
-  el.onpointermove=ev=>{if(ev.pointerId!==id)return;c.yaw=Math.max(-180,Math.min(180,Math.round(y0-(ev.clientX-sx)/2)));c.pitch=Math.max(-40,Math.min(40,Math.round(p0+(ev.clientY-sy)/3)));ui()};el.onpointerup=el.onpointercancel=ev=>{if(ev.pointerId!==id)return;end();save()};return}
+  el.onpointermove=ev=>{if(ev.pointerId!==id)return;c.yaw=Math.max(-180,Math.min(180,Math.round(y0-(ev.clientX-sx)/2)));c.pitch=Math.max(-40,Math.min(40,Math.round(p0+(ev.clientY-sy)/3)));$('yaw').value=c.yaw;$('pitch').value=c.pitch;redraw(sel)};el.onpointerup=el.onpointercancel=ev=>{if(ev.pointerId!==id)return;end();save()};return}
  const layer=D.layers[$('layer').value],g=layer.getContext('2d');
  D.undo.push([layer,g.getImageData(0,0,D.w,D.h)]);if(D.undo.length>8)D.undo.shift();D.redo=[];
  let force=null;const stroke=ev=>{const[nx,ny]=pos(ev),raw=ev.pressure||.3;force=force===null?raw:force*.6+raw*.4;const pr=pen?(.15+force*1.7)*(tool==='Pencil'&&ev.altitudeAngle<.7?2.5:1):1;g.globalCompositeOperation=tool==='Eraser'?'destination-out':'source-over';g.strokeStyle=$('color').value;g.lineCap='round';g.lineWidth=$('size').value*pr*(tool==='Eraser'?4:1);g.beginPath();g.moveTo(x,y);g.lineTo(nx+.01,ny);g.stroke();x=nx;y=ny};
@@ -103,20 +113,39 @@ const ICON={
  Hand:'<path d="M8 13V5.5a1.5 1.5 0 013 0V11M11 10V4.5a1.5 1.5 0 013 0V11M14 10V6a1.5 1.5 0 013 0v7c0 4-2 7-6 7-3 0-4.5-1.5-6-4l-2-3a1.4 1.4 0 012.2-1.7L8 13"/>',
  undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>',
  redo:'<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/>',
- menu:'<path d="M4 7h16M4 12h16M4 17h16"/>'};
+ menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+ reset:'<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+ save:'<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',del:'<path d="M6 6l12 12M18 6L6 18"/>'};
 const icon=(el,k,label)=>{el.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[k]+'</svg>';el.title=label;el.setAttribute('aria-label',label)};
 icon($('menu'),'menu','Hide or show menu');icon($('undo'),'undo','Undo');icon($('redo'),'redo','Redo');
+icon($('resetGuide'),'reset','Reset this view or head to its starting position');icon($('resetAll'),'trash','Reset all positions and erase all sketches');$('resetAll').append('Reset All');icon($('pSave'),'save','Save profile');
 const button=(box,k,text,fn)=>{const b=document.createElement('button');icon(b,k,{Pose:'Pose guide: drag a head or view to turn it',Hand:'Pan',Turnaround:'Turnaround',Expressions:'Expressions'}[text]||text);b.dataset.k=k;b.onclick=fn;$(box).append(b)};
 button('modes','turn','Turnaround',()=>{mode='turn';sel=0;show()});button('modes','expr','Expressions',()=>{mode='expr';sel=0;show()});
 for(const t of['Pencil','Eraser','Pose','Hand'])button('tools',t,t,()=>{tool=t;ui()});
 for(const k in EMO)$('emo').add(new Option(k));
-for(const k of['yaw','pitch','amt','emo'])$(k).oninput=()=>{d().cells[sel][k]=k==='emo'?$(k).value:+$(k).value;save()};
-$('heads').oninput=()=>{d().heads=+$('heads').value;save()};$('op').oninput=ui;$('zoom').oninput=()=>zoom();
+for(const k of['yaw','pitch','amt','emo'])$(k).oninput=()=>{d().cells[sel][k]=k==='emo'?$(k).value:+$(k).value;redraw(sel);persist()};
+$('heads').oninput=()=>{d().heads=+$('heads').value;redraw(-1);persist()};$('op').oninput=ui;$('zoom').oninput=()=>zoom();
 $('undo').onclick=()=>step('undo','redo');$('redo').onclick=()=>step('redo','undo');$('png').onclick=()=>exp(false);$('pngG').onclick=()=>exp(true);
 onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}};
-const rq=indexedDB.open('turnaround-studio',1);rq.onupgradeneeded=()=>rq.result.createObjectStore('s');
+const ask=(msg,yes='OK')=>new Promise(res=>{$('askMsg').textContent=msg;$('askYes').textContent=yes;$('ask').hidden=false;$('askNo').focus();const done=v=>{$('ask').hidden=true;res(v)};$('askYes').onclick=()=>done(true);$('askNo').onclick=()=>done(false)});
+const say=t=>$('status').textContent=t;
+const tx=(m,fn)=>new Promise((ok,no)=>{const t=db.transaction('p',m),r=fn(t.objectStore('p'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)});
+$('resetGuide').onclick=()=>{Object.assign(d().cells[sel],fresh(mode)[sel]);save()};
+$('resetAll').onclick=async()=>{const D=d();if(!await ask('Reset every position and erase all sketches on this canvas? This cannot be undone.','Reset all'))return;D.cells=fresh(mode);D.heads=7;D.layers.forEach(l=>l.getContext('2d').clearRect(0,0,D.w,D.h));D.undo=[];D.redo=[];sel=0;save()};
+async function listProfiles(){if(!db)return;const box=$('plist');box.replaceChildren();try{for(const name of await tx('readonly',s=>s.getAllKeys())){const row=document.createElement('div'),load=document.createElement('button'),del=document.createElement('button');row.className='r';load.textContent=name;load.title='Load profile '+name;load.onclick=()=>loadProfile(name);icon(del,'del','Delete profile '+name);del.onclick=async()=>{if(await ask('Delete the profile "'+name+'"?','Delete')){await tx('readwrite',s=>s.delete(name));listProfiles()}};row.append(load,del);box.append(row)}}catch{say('Could not read profiles')}}
+async function saveProfile(){const name=$('pname').value.trim();if(!name)return say('Type a profile name first');if(!db)return say('Storage is blocked, so profiles cannot be saved');
+ try{if(await tx('readonly',s=>s.getKey(name))!==undefined&&!await ask('Replace the profile "'+name+'"?','Replace'))return;
+ say('Saving profile…');
+ const data={mode,ui:{size:$('size').value,color:$('color').value,layer:$('layer').value,op:$('op').value,tool},docs:{}};
+ for(const m in docs){const D=docs[m];data.docs[m]={cells:D.cells,heads:D.heads,layers:await Promise.all(D.layers.map(l=>new Promise(r=>l.toBlob(r))))}}
+ await tx('readwrite',s=>s.put(data,name));say('Saved profile "'+name+'"');listProfiles()}catch{say('The profile could not be saved')}}
+async function loadProfile(name){try{const v=await tx('readonly',s=>s.get(name));if(!v||!await ask('Load "'+name+'"? This replaces your current work.','Load'))return;
+ for(const m in docs){const D=docs[m],p=v.docs[m];D.cells=p.cells;D.heads=p.heads;D.undo=[];D.redo=[];for(let i=0;i<3;i++){const g=D.layers[i].getContext('2d');g.clearRect(0,0,D.w,D.h);g.drawImage(await createImageBitmap(p.layers[i]),0,0)}}
+ for(const k of['size','color','layer','op'])$(k).value=v.ui[k];tool=v.ui.tool;mode=v.mode;sel=0;show();save('turn');save('expr');$('pname').value=name;say('Loaded "'+name+'"')}catch{say('That profile could not be loaded')}}
+$('pSave').onclick=saveProfile;$('pname').onkeydown=e=>{if(e.key==='Enter')saveProfile()};
+const rq=indexedDB.open('turnaround-studio',2);rq.onupgradeneeded=()=>{const x=rq.result;for(const n of['s','p'])if(!x.objectStoreNames.contains(n))x.createObjectStore(n)};
 rq.onerror=()=>{$('status').textContent='Storage is blocked. Export your work.';show()};
-rq.onsuccess=async()=>{const x=rq.result;for(const m in docs){const v=await new Promise(r=>{const q=x.transaction('s').objectStore('s').get(m);q.onsuccess=()=>r(q.result)});if(v){docs[m].cells=v.cells;docs[m].heads=v.heads;for(let i=0;i<3;i++)docs[m].layers[i].getContext('2d').drawImage(await createImageBitmap(v.layers[i]),0,0)}}db=x;show()};
+rq.onsuccess=async()=>{const x=rq.result;for(const m in docs){const v=await new Promise(r=>{const q=x.transaction('s').objectStore('s').get(m);q.onsuccess=()=>r(q.result)});if(v){docs[m].cells=v.cells;docs[m].heads=v.heads;for(let i=0;i<3;i++)docs[m].layers[i].getContext('2d').drawImage(await createImageBitmap(v.layers[i]),0,0)}}db=x;show();listProfiles()};
 // Safari: stop Scribble and long-press from interrupting Pencil strokes
 $('paper').addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 const setMenu=hidden=>{document.body.classList.toggle('nomenu',hidden);$('menu').setAttribute('aria-expanded',!hidden);try{localStorage.setItem('menuHidden',hidden?'1':'')}catch{}};
