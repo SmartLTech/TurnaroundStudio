@@ -1,34 +1,80 @@
 <!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>Turnaround Studio</title><style>
-:root{color-scheme:dark}body{margin:0;height:100vh;height:100dvh;box-sizing:border-box;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:grid;grid-template-columns:240px 1fr;background:#343842;color:#eceef2;font:14px "Segoe UI",system-ui,sans-serif}
-aside>*{flex-shrink:0}aside{overflow:auto;padding:12px;background:#22252d;display:flex;flex-direction:column;gap:8px}
-button,select{font:inherit;color:inherit;background:#323743;border:1px solid #4a5162;border-radius:6px;min-height:36px;flex:1}.on{background:#74b7ee;color:#101520}
-.r{display:flex;gap:6px}label{display:grid;gap:2px}[hidden]{display:none!important}input[type=range]{width:100%}
-#view{overflow:auto;min-height:0;touch-action:none;overscroll-behavior:none;padding:20px}#paper{position:relative;background:#fff;margin:auto}#paper canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-#menu{position:fixed;z-index:5;left:248px;top:calc(env(safe-area-inset-top) + 8px);width:44px;height:44px;font-size:20px;touch-action:manipulation}.nomenu{grid-template-columns:1fr}.nomenu aside{display:none}.nomenu #menu{left:8px}
-button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;vertical-align:middle}.r button{min-height:44px}
-#pname{min-height:44px;background:#323743;color:inherit;border:1px solid #4a5162;border-radius:6px;padding:0 8px;min-width:0;flex:2;font:inherit}#plist{display:grid;gap:6px;max-height:190px;overflow-y:auto;overscroll-behavior:contain;padding:6px;border:1px solid #3a4152;border-radius:8px;background:#1b1e25}#plist:empty::before{content:"No saved profiles yet";color:#8b93a5;padding:4px}#resetAll{display:flex;align-items:center;justify-content:center;gap:8px;flex:none}#ask{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#000a}#ask>div{background:#22252d;border:1px solid #4a5162;border-radius:10px;padding:18px;max-width:340px;margin:16px}#plist .r button:first-child{flex:4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root{color-scheme:dark;--bg:#17141c;--panel:#201c28;--card:#2a2533;--card2:#352f41;--line:#473f55;--ink:#f6efe3;--mute:#a99fb8;--yellow:#ffcf4a;--coral:#ff7b6b;--mint:#5fd8b2;--sky:#6fbcff;--lilac:#b89cff;font:14px/1.4 ui-rounded,"SF Pro Rounded","Nunito","Avenir Next",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:grid;grid-template-columns:304px 1fr;background:var(--bg);color:var(--ink)}
+aside{overflow:auto;padding:12px 12px 40px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:10px}aside>*{flex-shrink:0}
+aside::-webkit-scrollbar{width:10px}aside::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;border:2px solid var(--panel)}
+[hidden]{display:none!important}
+.brand{display:flex;align-items:center;gap:12px;padding:2px 4px 6px 52px}
+.brand svg{width:44px;height:44px;flex:none;transition:transform .3s}.brand:hover svg{transform:rotate(-10deg) scale(1.08)}
+.brand b{display:block;font-size:19px;background:linear-gradient(90deg,var(--yellow),var(--coral));-webkit-background-clip:text;background-clip:text;color:transparent}.brand span{font-size:12px;color:var(--mute)}
+button,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-bottom-width:3px;border-radius:12px;min-height:40px;flex:1;transition:transform .12s,background .15s,border-color .15s}
+button{cursor:pointer;padding:0 8px}button:hover:not(:disabled){background:var(--card2);border-color:#5d5370}button:active:not(:disabled){transform:translateY(2px);border-bottom-width:1px}
+.on,button[aria-pressed=true]{background:linear-gradient(180deg,#ffdc7a,var(--yellow))!important;color:#2a1d05;border-color:#e0a826;font-weight:700;box-shadow:0 0 14px #ffcf4a55}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.r{display:flex;gap:6px}.r button{min-height:44px}.r>*{min-width:0}
+.seg{background:var(--card);padding:4px;border-radius:16px;border:1px solid var(--line)}.seg button{border:0;border-radius:12px;background:transparent}
+#tools button{min-height:48px}
+button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;vertical-align:middle}
+/* cards */
+.card{display:grid;gap:8px;padding:10px 12px 12px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--ac,var(--line));border-radius:16px}
+.c1{--ac:var(--yellow)}.c2{--ac:var(--coral)}.c3{--ac:var(--mint)}.c4{--ac:var(--sky)}.c5{--ac:var(--lilac)}.c6{--ac:var(--yellow)}
+h3{display:flex;align-items:center;gap:8px;margin:0;font-size:14px;letter-spacing:.3px;text-transform:uppercase;color:var(--mute)}h3 b{font-weight:700}
+h3[data-i]::before{content:attr(data-i);font-size:18px}h3{cursor:pointer;min-height:34px;border-radius:10px;transition:color .15s}h3:hover{color:var(--ink)}
+h3::after{content:"▾";margin-left:auto;font-size:16px;color:var(--mute);transition:transform .2s}
+.card.shut{gap:0;padding-bottom:6px}.card.shut>:not(h3){display:none!important}.card.shut h3::after{transform:rotate(-90deg)}
+label{display:grid;gap:3px;font-size:13.5px}.chk{display:flex;align-items:center;gap:10px;min-height:36px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--yellow)}
+input[type=color]{width:100%;height:42px;padding:2px;border:2px solid var(--line);border-radius:12px;background:var(--card2);cursor:pointer}
+select{width:100%;padding:0 8px}
+input[type=range]{width:100%;height:32px;margin:0;background:transparent;-webkit-appearance:none;appearance:none}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:6px;background:linear-gradient(90deg,#3a3345,#4d4460);box-shadow:inset 0 1px 3px #000a}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c8,var(--yellow) 55%,#e8a91c);border:2px solid var(--bg);box-shadow:0 2px 6px #000a}
+input[type=range]::-moz-range-track{height:10px;border-radius:6px;background:#3f3750}input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--yellow);border:2px solid var(--bg)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pose{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;padding:6px 4px;font-size:12.5px;flex:none}
+.pose i{font-style:normal;font-size:24px;line-height:1;transition:transform .2s}.pose:hover i{transform:scale(1.2) rotate(-8deg)}
+/* the drawing area */
+#view{overflow:auto;min-height:0;touch-action:none;overscroll-behavior:none;padding:20px;background:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.5px) 0 0/24px 24px,linear-gradient(#2f2840,#1a1622)}
+#paper{position:relative;background:#fff;margin:auto;border-radius:6px;box-shadow:0 14px 44px #000b}#paper canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#menu{position:fixed;z-index:5;left:12px;top:calc(env(safe-area-inset-top) + 10px);width:44px;height:44px;padding:0;flex:none;touch-action:manipulation}
+.nomenu{grid-template-columns:1fr}.nomenu aside{display:none}.nomenu #menu{left:12px;top:calc(env(safe-area-inset-top) + 12px)}
+#pname{min-height:44px;background:var(--card2);color:inherit;border:1px solid var(--line);border-radius:12px;padding:0 10px;min-width:0;flex:2;font:inherit}
+#plist{display:grid;gap:6px;max-height:190px;overflow-y:auto;overscroll-behavior:contain;padding:8px;border:2px dashed var(--line);border-radius:14px;background:#19151f}
+#plist:empty::before{content:"No saved profiles yet";color:var(--mute);padding:4px}
+#plist .r button:first-child{flex:4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;padding-left:12px;font-weight:600}
+#plist .r button:first-child::before{content:"⭐ " / ""}
+#resetAll{display:flex;align-items:center;justify-content:center;gap:8px;flex:none}small{color:var(--mute)}
+#ask{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#000c}#ask>div{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;max-width:340px;margin:16px;box-shadow:0 20px 60px #000a}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body><button id="menu" aria-label="Hide or show menu" title="Hide or show menu"></button><aside>
-<div class="r" id="modes"></div><div class="r" id="tools"></div>
+<header class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="4" width="40" height="40" rx="12" fill="#2f2839" stroke="#ffcf4a" stroke-width="2"/><g fill="#ffcf4a"><circle cx="24" cy="13" r="4.5"/><rect x="19" y="19" width="10" height="13" rx="4"/><rect x="19.5" y="31" width="4" height="9" rx="2"/><rect x="24.5" y="31" width="4" height="9" rx="2"/></g><path d="M10 34a15 15 0 0 1 4-13M38 34a15 15 0 0 0-4-13" stroke="#ff7b6b" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg><div><b>Turnaround Studio</b><span>Spin it. Pose it. Draw it.</span></div></header>
+<div class="r seg" id="modes"></div><div class="r" id="tools"></div>
+<section class="card c2" id="bodyBox"><h3 data-i="🧍">Body style</h3><div class="r seg" id="gender"></div><div class="grid" id="styles"></div></section>
+<section class="card c1"><h3 data-i="🖌️">Brush</h3>
 <label>Layer<select id="layer"><option value="1">Sketch</option><option value="2">Ink (top)</option><option value="0">Colour (bottom)</option></select></label>
 <label>Brush size<input id="size" type="range" min="1" max="60" value="4"></label>
 <label>Brush colour<input id="color" type="color" value="#3f6fb5"></label>
-<label style="display:flex;gap:8px"><input id="fingers" type="checkbox" checked>Draw with fingers</label>
-<div class="r"><button id="undo"></button><button id="redo"></button></div>
-<hr style="width:100%"><b id="cellName"></b>
+<label class="chk"><input id="fingers" type="checkbox" checked>Draw with fingers</label>
+<div class="r"><button id="undo"></button><button id="redo"></button></div></section>
+<section class="card c3"><h3 data-i="🎛️"><b id="cellName"></b></h3>
 <label>Turn<input id="yaw" type="range" min="-180" max="180"></label>
 <label id="pl">Tilt<input id="pitch" type="range" min="-40" max="40"></label>
 <div class="r"><button id="resetGuide"></button></div>
 <label id="el">Emotion<select id="emo"></select></label>
 <label id="il">Strength<input id="amt" type="range" min="0" max="150"></label>
-<label id="hl">Body height in heads<input id="heads" type="range" min="3" max="8" step="0.5"></label>
+<label id="hl">Body height in heads<input id="heads" type="range" min="2.4" max="9.5" step="0.1"></label></section>
+<section class="card c4"><h3 data-i="👁️">View</h3>
 <label>Guide visibility<input id="op" type="range" min="0" max="100" value="55"></label>
-<label>Zoom<input id="zoom" type="range" min="20" max="150"></label>
-<button id="png">Export artwork PNG</button><button id="pngG">Export with guides</button><button id="resetAll"></button>
-<hr style="width:100%"><b>Profiles</b><div class="r"><input id="pname" placeholder="Profile name" maxlength="40"><button id="pSave"></button></div><div id="plist"></div><small id="status"></small>
+<label>Zoom<input id="zoom" type="range" min="20" max="150"></label></section>
+<section class="card c5"><h3 data-i="📤">Export</h3>
+<button id="png">Export artwork PNG</button><button id="pngG">Export with guides</button><button id="resetAll"></button></section>
+<section class="card c6"><h3 data-i="⭐">Profiles</h3>
+<div class="r"><input id="pname" placeholder="Profile name" maxlength="40"><button id="pSave"></button></div><div id="plist"></div><small id="status"></small></section>
 </aside><div id="ask" hidden><div><p id="askMsg"></p><div class="r"><button id="askYes">OK</button><button id="askNo">Cancel</button></div></div></div><div id="view"><div id="paper"></div></div><script>
 const $=id=>document.getElementById(id),mk=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 const EMO={Neutral:[0,0,1,0,0,.3],Happy:[.03,.06,.85,1,.5,.42],Laughing:[.1,.1,.08,1,.9,.45],Sad:[.2,-.07,.75,-1,0,.28],Angry:[-.18,.1,.8,-.8,.1,.34],Shouting:[-.2,.12,1.1,-.5,1,.38],Surprised:[.2,.2,1.5,0,.8,.2],Afraid:[.24,0,1.4,-.7,.45,.34],Smug:[-.05,.09,.55,.7,0,.34]};
-const doc=(w,h,cols,cells)=>({w,h,cols,cells,heads:7,layers:[0,1,2].map(()=>mk(w,h)),undo:[],redo:[]});
+const doc=(w,h,cols,cells)=>({w,h,cols,cells,heads:7,body:{g:'Female',s:'Anime'},layers:[0,1,2].map(()=>mk(w,h)),undo:[],redo:[]});
 const cell=(yaw,emo='Neutral')=>({yaw,pitch:0,emo,amt:100});
 const fresh=m=>m==='turn'?[0,45,90,135,180].map(y=>cell(y)):['Neutral','Happy','Laughing','Sad','Angry','Shouting','Surprised','Afraid'].map((e,i)=>cell([0,30,-30,15,-45,0,45,-15][i],e));
 const docs={turn:doc(2500,1600,5,fresh('turn')),expr:doc(2400,1400,4,fresh('expr'))};
@@ -49,22 +95,38 @@ function head(g,cx,cy,r,c){
  line([[0,-.1,.99],[0,-.55,1.18],[0,-.62,.98]]);
  const lip=low=>Array.from({length:17},(_,i)=>{const u=i/8-1;return[u*mw,-.9+curve*.14*(u*u-.5)-low*open*.36*(1-u*u),.98-.16*u*u]});
  line(lip(0),4);line(lip(1),4)}
-function body(g,cx,c,H){
- const u=1350/H,top=120,a=c.yaw*Math.PI/180,r=u/2.4,leg=f=>H*(.5+.5*f);
- const P=(x,y,z=0)=>[cx+(x*Math.cos(a)-z*Math.sin(a))*u,top+y*u];
- const path=(...pts)=>{g.lineWidth=3;g.beginPath();pts.forEach((q,i)=>g[i?'lineTo':'moveTo'](...P(...q)));g.stroke();for(const q of pts){g.beginPath();g.arc(...P(...q),7,0,7);g.stroke()}};
- const oval=(y,w,depth,h)=>{g.beginPath();g.ellipse(cx,top+y*u,Math.hypot(w*Math.cos(a),depth*Math.sin(a))*u,h*u,0,0,7);g.stroke()};
- const chest=1+H*.09,hip=H*.47;
- head(g,cx,top+r,r,c);oval(chest,H*.085,H*.06,H*.08);oval(hip,H*.07,H*.05,H*.04);
- path([0,1],[0,chest],[0,hip]);
- for(const s of[-1,1]){const w=H*.1;path([0,1.3],[s*w,1.4],[s*w*1.25,H*.36],[s*w*1.4,H*.49,.1],[s*w*1.45,H*.55,.15]);path([0,hip],[s*H*.055,leg(0)],[s*H*.06,leg(.48),.05],[s*H*.065,leg(.92)],[s*H*.07,H,.4])}}
+/* Body styles: [heads tall, crotch height (share of the body below the chin), shoulder, waist, hip, arm, leg, neck, how strongly male and female differ, icon].
+   Widths are half-widths in head units. Each style is drawn as a male or female variant: 10 styles x 2 = 20 figures. */
+const BODY={Realistic:[7.5,.42,1,.72,.78,.16,.25,.2,1,'🧍'],Athletic:[7.5,.43,1.02,.7,.76,.19,.28,.2,.9,'💪'],Heroic:[8,.44,1.08,.7,.78,.22,.3,.18,1.2,'🦸'],
+ Fashion:[9,.48,.86,.6,.7,.11,.19,.24,.8,'👗'],Anime:[7,.46,.9,.62,.74,.12,.19,.2,.8,'🌸'],Petite:[6,.42,.78,.58,.66,.12,.18,.16,.7,'🧚'],
+ Stylised:[5.5,.4,.72,.6,.66,.15,.2,.12,.9,'🎬'],Cartoon:[4.2,.38,.6,.55,.58,.16,.22,.08,.6,'🐭'],Child:[5,.4,.62,.54,.58,.12,.17,.12,.15,'🧒'],Chibi:[2.6,.34,.34,.3,.33,.1,.14,.04,.12,'🍡']};
+const bodyShape=D=>{const[,cr,sw,ww,hw,ar,lr,nk,gs]=BODY[D.body.s],m=D.body.g==='Male',f=(v,a,b)=>v*(1+((m?a:b)-1)*gs);return{H:D.heads,cr,nk,sw:f(sw,1.1,.9),ww:f(ww,1.06,.86),hw:f(hw,.9,1.12),ar:f(ar,1.1,.92),lr:f(lr,1.05,.97)}};
+const lm=S=>{const sp=S.H-1,cr=1+sp*S.cr;return{sh:1+S.nk,chest:1+sp*.15,waist:1+sp*.32,hip:1+sp*(S.cr-.03),cr,knee:cr+(S.H-cr)*.5,ank:S.H-(S.H-cr)*.05,sp}};
+function body(g,cx,c,D){
+ const S=bodyShape(D),L=lm(S),H=S.H,u=1350/H,fit=Math.min(1,235/((Math.max(S.sw,S.hw*1.1)+S.ar+.05)*u));for(const k of['sw','ww','hw','ar','lr'])S[k]*=fit;const top=120,a=c.yaw*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),r=u/2.4;
+ const P=(x,y,z=0)=>[cx+(x*ca-z*sa)*u,top+y*u];
+ const line=(pts,w=2.5)=>{g.lineWidth=w;g.beginPath();pts.forEach((q,i)=>g[i?'lineTo':'moveTo'](q[0],q[1]));g.stroke()};
+ const dot=q=>{g.lineWidth=2;g.beginPath();g.arc(q[0],q[1],6,0,7);g.stroke()};
+ const limb=(A,B,r0,r1)=>{r0*=u;r1*=u;const dx=B[0]-A[0],dy=B[1]-A[1],n=Math.hypot(dx,dy)||1,nx=-dy/n,ny=dx/n,an=Math.atan2(dy,dx);g.lineWidth=2.5;g.beginPath();
+  g.moveTo(A[0]+nx*r0,A[1]+ny*r0);g.lineTo(B[0]+nx*r1,B[1]+ny*r1);g.arc(B[0],B[1],r1,an+Math.PI/2,an-Math.PI/2,true);g.lineTo(A[0]-nx*r0,A[1]-ny*r0);g.arc(A[0],A[1],r0,an-Math.PI/2,an+Math.PI/2,true);g.closePath();g.stroke()};
+ const ring=(y,w,k)=>{const rx=Math.hypot(w*ca,w*k*sa)*u,py=top+y*u;g.lineWidth=2;g.beginPath();g.ellipse(cx,py,rx,.06*u,0,0,7);g.stroke();return[[cx-rx,py],[cx+rx,py]]};
+ head(g,cx,top+r,r,c);
+ const nw=.13+S.sw*.04;line([P(-nw,1),P(-nw*1.1,L.sh)]);line([P(nw,1),P(nw*1.1,L.sh)]);
+ const R=[ring(L.sh+.06,S.sw*.9,.5),ring(L.chest+.05,S.ww+(S.sw-S.ww)*.5,.58),ring(L.waist,S.ww,.62),ring(L.hip,S.hw,.66)];
+ for(let i=0;i<3;i++){line([R[i][0],R[i+1][0]]);line([R[i][1],R[i+1][1]])}
+ const hl=.75*Math.min(1,L.sp/4),ey=(L.sh+L.cr)/2+.1,fl=.15+.75*Math.min(1,L.sp/4);
+ for(const s of[-1,1]){
+  const Sh=P(s*S.sw*.9,L.sh+.12),E=P(s*S.sw*.95,ey,.05),W=P(s*S.sw*.98,L.cr,.08),Hd=P(s*S.sw,L.cr+hl,.1);
+  limb(Sh,E,S.ar,S.ar*.82);limb(E,W,S.ar*.82,S.ar*.55);limb(W,Hd,S.ar*.6,S.ar*.4);[Sh,E,W].forEach(dot);
+  const Hp=P(s*S.hw*.5,L.hip),K=P(s*S.hw*.46,L.knee,.04),An=P(s*S.hw*.42,L.ank),Heel=P(s*S.hw*.42,H-.08,-.05),Toe=P(s*S.hw*.42,H-.06,fl);
+  limb(Hp,K,S.lr,S.lr*.72);limb(K,An,S.lr*.72,S.lr*.42);limb(Heel,Toe,.09,.07);[Hp,K,An].forEach(dot)}}
 function drawGuides(only){
  const D=d(),g=guide.getContext('2d'),cw=D.w/D.cols,rect=i=>[(i%D.cols)*cw,mode==='turn'?0:Math.floor(i/D.cols)*700,cw,mode==='turn'?D.h:700];
  g.save();if(only==null)g.clearRect(0,0,D.w,D.h);else{g.beginPath();g.rect(...rect(only));g.clip();g.clearRect(...rect(only))}
  g.strokeStyle=g.fillStyle='#d2557a';g.lineCap=g.lineJoin='round';g.font='28px sans-serif';
- if(mode==='turn'){g.lineWidth=1.5;for(const y of[0,1,1.4,D.heads*.36,D.heads*.5,D.heads*.74,D.heads]){g.beginPath();g.moveTo(0,120+y*1350/D.heads);g.lineTo(D.w,120+y*1350/D.heads);g.stroke()}}
+ if(mode==='turn'){g.lineWidth=1.5;const Lm=lm(bodyShape(D));for(const y of[0,1,Lm.sh,Lm.waist,Lm.cr,Lm.knee,D.heads]){g.beginPath();g.moveTo(0,120+y*1350/D.heads);g.lineTo(D.w,120+y*1350/D.heads);g.stroke()}}
  D.cells.forEach((c,i)=>{if(only!=null&&i!==only)return;const[x,y]=rect(i);
-  if(mode==='turn')body(g,x+cw/2,c,D.heads);else head(g,x+300,y+300,170,c);
+  if(mode==='turn')body(g,x+cw/2,c,D);else head(g,x+300,y+300,170,c);
   g.fillText(mode==='turn'?c.yaw+'°':c.emo,x+24,y+44);if(i===sel&&tool==='Pose'){g.lineWidth=4;g.strokeRect(x+8,y+8,cw-16,(mode==='turn'?D.h:700)-16)}});
  g.restore()}
 let raf=0,want;
@@ -74,14 +136,14 @@ function ui(){
  const D=d(),c=D.cells[sel],turn=mode==='turn';
  $('cellName').textContent=(turn?'View ':'Head ')+(sel+1)+' guide';
  for(const k of['yaw','pitch','amt','emo'])$(k).value=c[k];$('heads').value=D.heads;
- $('hl').hidden=!turn;$('pl').hidden=$('el').hidden=$('il').hidden=false;
+ $('hl').hidden=!turn;$('bodyBox').hidden=!turn;const B=docs.turn.body;for(const b of document.querySelectorAll('#gender button'))b.setAttribute('aria-pressed',b.dataset.g===B.g);for(const b of document.querySelectorAll('#styles button'))b.setAttribute('aria-pressed',b.dataset.s===B.s);$('pl').hidden=$('el').hidden=$('il').hidden=false;
  for(const b of document.querySelectorAll('[data-k]'))b.className=b.dataset.k===mode||b.dataset.k===tool?'on':'';
  guide.style.opacity=$('op').value/100;drawGuides()}
 let z=1;function zoom(v){z=typeof v==='number'?Math.max(.2,Math.min(1.5,v)):$('zoom').value/100;$('zoom').value=z*100;const s=z;$('paper').style.width=d().w*s+'px';$('paper').style.height=d().h*s+'px'}
 function show(){const D=d();guide.width=D.w;guide.height=D.h;guide.style.pointerEvents='none';$('paper').replaceChildren(...D.layers,guide);D.layers.forEach(bind);$('zoom').value=Math.max(20,Math.floor(($('view').clientWidth-40)/D.w*100));zoom();ui()}
 let timer={};
 function save(m=mode){ui();persist(m)}
-function persist(m=mode){if(!db)return;clearTimeout(timer[m]);$('status').textContent='Saving…';timer[m]=setTimeout(async()=>{const D=docs[m],layers=await Promise.all(D.layers.map(l=>new Promise(r=>l.toBlob(r))));const t=db.transaction('s','readwrite');t.objectStore('s').put({layers,cells:D.cells,heads:D.heads},m);t.oncomplete=()=>$('status').textContent='Saved on this PC';t.onabort=()=>$('status').textContent='Save failed. Export your artwork.'},600)}
+function persist(m=mode){if(!db)return;clearTimeout(timer[m]);$('status').textContent='Saving…';timer[m]=setTimeout(async()=>{const D=docs[m],layers=await Promise.all(D.layers.map(l=>new Promise(r=>l.toBlob(r))));const t=db.transaction('s','readwrite');t.objectStore('s').put({layers,cells:D.cells,heads:D.heads,body:D.body},m);t.oncomplete=()=>$('status').textContent='Saved on this PC';t.onabort=()=>$('status').textContent='Save failed. Export your artwork.'},600)}
 const touches=new Map();let penDown=false,tap=null;
 function gesture(e){const v=$('view');if(!touches.size)tap={t:Date.now(),n:0,moved:0};touches.set(e.pointerId,[e.clientX,e.clientY]);tap.n=Math.max(tap.n,touches.size);try{v.setPointerCapture(e.pointerId)}catch{}}
 const shape=()=>{const p=[...touches.values()];return[p.reduce((a,q)=>a+q[0],0)/p.length,p.reduce((a,q)=>a+q[1],0)/p.length,p.length>1?Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]):0]};
@@ -123,6 +185,8 @@ const button=(box,k,text,fn)=>{const b=document.createElement('button');icon(b,k
 button('modes','turn','Turnaround',()=>{mode='turn';sel=0;show()});button('modes','expr','Expressions',()=>{mode='expr';sel=0;show()});
 for(const t of['Pencil','Eraser','Pose','Hand'])button('tools',t,t,()=>{tool=t;ui()});
 for(const k in EMO)$('emo').add(new Option(k));
+for(const gn of['Male','Female']){const b=document.createElement('button');b.textContent=(gn==='Male'?'♂ ':'♀ ')+gn;b.setAttribute('aria-label',gn);b.dataset.g=gn;b.onclick=()=>{docs.turn.body.g=gn;save('turn')};$('gender').append(b)}
+for(const n in BODY){const b=document.createElement('button');b.className='pose';b.dataset.s=n;b.setAttribute('aria-label',n);b.innerHTML='<i aria-hidden="true">'+BODY[n][9]+'</i>'+n;b.onclick=()=>{const D=docs.turn;D.body.s=n;D.heads=BODY[n][0];save('turn')};$('styles').append(b)}
 for(const k of['yaw','pitch','amt','emo'])$(k).oninput=()=>{d().cells[sel][k]=k==='emo'?$(k).value:+$(k).value;redraw(sel);persist()};
 $('heads').oninput=()=>{d().heads=+$('heads').value;redraw(-1);persist()};$('op').oninput=ui;$('zoom').oninput=()=>zoom();
 $('undo').onclick=()=>step('undo','redo');$('redo').onclick=()=>step('redo','undo');$('png').onclick=()=>exp(false);$('pngG').onclick=()=>exp(true);
@@ -131,21 +195,27 @@ const ask=(msg,yes='OK')=>new Promise(res=>{$('askMsg').textContent=msg;$('askYe
 const say=t=>$('status').textContent=t;
 const tx=(m,fn)=>new Promise((ok,no)=>{const t=db.transaction('p',m),r=fn(t.objectStore('p'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)});
 $('resetGuide').onclick=()=>{Object.assign(d().cells[sel],fresh(mode)[sel]);save()};
-$('resetAll').onclick=async()=>{const D=d();if(!await ask('Reset every position and erase all sketches on this canvas? This cannot be undone.','Reset all'))return;D.cells=fresh(mode);D.heads=7;D.layers.forEach(l=>l.getContext('2d').clearRect(0,0,D.w,D.h));D.undo=[];D.redo=[];sel=0;save()};
+$('resetAll').onclick=async()=>{const D=d();if(!await ask('Reset every position and erase all sketches on this canvas? This cannot be undone.','Reset all'))return;D.cells=fresh(mode);D.heads=7;D.body={g:'Female',s:'Anime'};D.layers.forEach(l=>l.getContext('2d').clearRect(0,0,D.w,D.h));D.undo=[];D.redo=[];sel=0;save()};
 async function listProfiles(){if(!db)return;const box=$('plist');box.replaceChildren();try{for(const name of await tx('readonly',s=>s.getAllKeys())){const row=document.createElement('div'),load=document.createElement('button'),del=document.createElement('button');row.className='r';load.textContent=name;load.title='Load profile '+name;load.onclick=()=>loadProfile(name);icon(del,'del','Delete profile '+name);del.onclick=async()=>{if(await ask('Delete the profile "'+name+'"?','Delete')){await tx('readwrite',s=>s.delete(name));listProfiles()}};row.append(load,del);box.append(row)}}catch{say('Could not read profiles')}}
 async function saveProfile(){const name=$('pname').value.trim();if(!name)return say('Type a profile name first');if(!db)return say('Storage is blocked, so profiles cannot be saved');
  try{if(await tx('readonly',s=>s.getKey(name))!==undefined&&!await ask('Replace the profile "'+name+'"?','Replace'))return;
  say('Saving profile…');
  const data={mode,ui:{size:$('size').value,color:$('color').value,layer:$('layer').value,op:$('op').value,tool},docs:{}};
- for(const m in docs){const D=docs[m];data.docs[m]={cells:D.cells,heads:D.heads,layers:await Promise.all(D.layers.map(l=>new Promise(r=>l.toBlob(r))))}}
+ for(const m in docs){const D=docs[m];data.docs[m]={cells:D.cells,heads:D.heads,body:D.body,layers:await Promise.all(D.layers.map(l=>new Promise(r=>l.toBlob(r))))}}
  await tx('readwrite',s=>s.put(data,name));say('Saved profile "'+name+'"');listProfiles()}catch{say('The profile could not be saved')}}
 async function loadProfile(name){try{const v=await tx('readonly',s=>s.get(name));if(!v||!await ask('Load "'+name+'"? This replaces your current work.','Load'))return;
- for(const m in docs){const D=docs[m],p=v.docs[m];D.cells=p.cells;D.heads=p.heads;D.undo=[];D.redo=[];for(let i=0;i<3;i++){const g=D.layers[i].getContext('2d');g.clearRect(0,0,D.w,D.h);g.drawImage(await createImageBitmap(p.layers[i]),0,0)}}
+ for(const m in docs){const D=docs[m],p=v.docs[m];D.cells=p.cells;D.heads=p.heads;if(p.body&&BODY[p.body.s])D.body=p.body;D.undo=[];D.redo=[];for(let i=0;i<3;i++){const g=D.layers[i].getContext('2d');g.clearRect(0,0,D.w,D.h);g.drawImage(await createImageBitmap(p.layers[i]),0,0)}}
  for(const k of['size','color','layer','op'])$(k).value=v.ui[k];tool=v.ui.tool;mode=v.mode;sel=0;show();save('turn');save('expr');$('pname').value=name;say('Loaded "'+name+'"')}catch{say('That profile could not be loaded')}}
 $('pSave').onclick=saveProfile;$('pname').onkeydown=e=>{if(e.key==='Enter')saveProfile()};
 const rq=indexedDB.open('turnaround-studio',2);rq.onupgradeneeded=()=>{const x=rq.result;for(const n of['s','p'])if(!x.objectStoreNames.contains(n))x.createObjectStore(n)};
 rq.onerror=()=>{$('status').textContent='Storage is blocked. Export your work.';show()};
-rq.onsuccess=async()=>{const x=rq.result;for(const m in docs){const v=await new Promise(r=>{const q=x.transaction('s').objectStore('s').get(m);q.onsuccess=()=>r(q.result)});if(v){docs[m].cells=v.cells;docs[m].heads=v.heads;for(let i=0;i<3;i++)docs[m].layers[i].getContext('2d').drawImage(await createImageBitmap(v.layers[i]),0,0)}}db=x;show();listProfiles()};
+rq.onsuccess=async()=>{const x=rq.result;for(const m in docs){const v=await new Promise(r=>{const q=x.transaction('s').objectStore('s').get(m);q.onsuccess=()=>r(q.result)});if(v){docs[m].cells=v.cells;docs[m].heads=v.heads;if(v.body&&BODY[v.body.s])docs[m].body=v.body;for(let i=0;i<3;i++)docs[m].layers[i].getContext('2d').drawImage(await createImageBitmap(v.layers[i]),0,0)}}db=x;show();listProfiles()};
+// Click a category header to minimise or maximise it; the choice is remembered between visits
+(()=>{const cards=[...document.querySelectorAll('.card')];let shut=[];try{shut=JSON.parse(localStorage.getItem('ts-shut')||'[]')}catch{}
+ cards.forEach((c,i)=>{const h=c.querySelector('h3');h.setAttribute('role','button');h.tabIndex=0;
+  const set=v=>{c.classList.toggle('shut',v);h.setAttribute('aria-expanded',!v)};set(shut.includes(i));
+  const flip=()=>{set(!c.classList.contains('shut'));try{localStorage.setItem('ts-shut',JSON.stringify(cards.flatMap((x,j)=>x.classList.contains('shut')?[j]:[])))}catch{}};
+  h.onclick=flip;h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}}})})();
 // Safari: stop Scribble and long-press from interrupting Pencil strokes
 $('paper').addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 const setMenu=hidden=>{document.body.classList.toggle('nomenu',hidden);$('menu').setAttribute('aria-expanded',!hidden);try{localStorage.setItem('menuHidden',hidden?'1':'')}catch{}};
